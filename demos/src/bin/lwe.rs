@@ -66,11 +66,6 @@ fn subset(field: &Field, rows: usize, rng: &mut impl RngExt) -> Vector {
     })
 }
 
-/// The entry of a one by one matrix, which is what an inner product comes back as.
-fn only(product: Matrix<Field>) -> Element {
-    product.get(0, 0).clone()
-}
-
 /// The representative in `-q/2..=q/2`, which is what rounding to the nearer of `0`
 /// and `q/2` needs: the library reduces representatives without centring them.
 fn centred(x: &Element) -> i64 {
@@ -96,14 +91,14 @@ fn encrypt(key: &PublicKey, bit: bool, rng: &mut impl RngExt) -> Ciphertext {
     let r = subset(&field, SAMPLES, rng);
     Ciphertext {
         u: key.a.transpose() * r.clone(),
-        v: only(key.b.transpose() * r) + field.element(if bit { MODULUS / 2 } else { 0 }),
+        v: key.b.dot(&r) + field.element(if bit { MODULUS / 2 } else { 0 }),
     }
 }
 
 /// What the holder of `s` sees: `<e, r> + bit * q/2`, which is near `0` or near
 /// `q/2`.
 fn unmask(secret: &Vector, ciphertext: &Ciphertext) -> Element {
-    ciphertext.v.clone() - only(secret.transpose() * ciphertext.u.clone())
+    ciphertext.v.clone() - secret.dot(&ciphertext.u)
 }
 
 fn decrypt(secret: &Vector, ciphertext: &Ciphertext) -> bool {

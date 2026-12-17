@@ -24,7 +24,7 @@ matrices over `Q(x)`, multivariate polynomials over a quotient ring.
 - **`MultivariatePolynomialRing`** — `ring.multi_polynomials(3)` is
   `R[x_0, x_1, x_2]`, stored sparsely, with the variable count a run-time value.
 - **`MatrixRing`** — `ring.matrices(n)` is the `n x n` matrices over `R`, itself a ring;
-  `Matrix` on its own is any shape.
+  `Matrix` on its own is any shape, with `dot` for the inner product of two columns.
 - **`Curve`** — elliptic curves `y² = x³ + ax + b` over any field, whose points form an
   additive group; over a finite one, `is_isomorphic` tells a curve from its twists.
 - **`MontgomeryCurve`** — `y² = x³ + Ax² + x`, carrying a point as its `x` alone, in
