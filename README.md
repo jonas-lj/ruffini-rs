@@ -180,6 +180,7 @@ cargo run --release -p ruffini-demos --bin aks            # AKS primality test
 cargo run --release -p ruffini-demos --bin shamir         # Shamir secret sharing
 cargo run --release -p ruffini-demos --bin isogeny_graph # supersingular 2-isogeny graph
 cargo run --release -p ruffini-demos --bin cgl_hash      # the CGL hash
+cargo run --release -p ruffini-demos --bin lwe          # Regev's LWE encryption
 ```
 
 ## Build & test
