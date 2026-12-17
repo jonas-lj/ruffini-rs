@@ -121,6 +121,28 @@ where
             c.clone() * self.get(i, j).clone()
         })
     }
+
+    /// The sum of the entrywise products, which for two columns is their inner
+    /// product, and which saves transposing one of them to reach the single entry of
+    /// a one by one product.
+    ///
+    /// # Panics
+    /// If the two are of different shapes.
+    pub fn dot(&self, other: &Self) -> R::E {
+        assert_eq!(
+            (self.rows, self.cols),
+            (other.rows, other.cols),
+            "cannot take the inner product of {}x{} and {}x{}",
+            self.rows,
+            self.cols,
+            other.rows,
+            other.cols
+        );
+        self.entries
+            .iter()
+            .zip(&other.entries)
+            .fold(self.ring.zero(), |sum, (a, b)| sum + a.clone() * b.clone())
+    }
 }
 
 impl<R> Matrix<R>
@@ -708,6 +730,27 @@ mod tests {
         let q = m(3, 2, &[7, 8, 9, 10, 11, 12]);
         assert_eq!(&p * &q, m(2, 2, &[58, 64, 139, 154]));
         assert_eq!(&q * &p, m(3, 3, &[39, 54, 69, 49, 68, 87, 59, 82, 105]));
+    }
+
+    #[test]
+    fn the_inner_product_of_two_columns() {
+        let (u, v) = (m(3, 1, &[1, 2, 3]), m(3, 1, &[4, 5, 6]));
+        assert_eq!(u.dot(&v), int(32));
+        assert_eq!(u.dot(&v), v.dot(&u), "symmetric over a commutative ring");
+
+        // What it saves: the single entry of the one by one product.
+        assert_eq!(u.dot(&v), *(u.transpose() * v.clone()).get(0, 0));
+
+        // Entrywise, so over any shape it is the Frobenius product.
+        let a = m(2, 2, &[1, 2, 3, 4]);
+        assert_eq!(a.dot(&a), int(1 + 4 + 9 + 16));
+        assert_eq!(a.dot(&m(2, 2, &[0, 0, 0, 0])), int(0));
+    }
+
+    #[test]
+    #[should_panic(expected = "cannot take the inner product")]
+    fn the_inner_product_needs_one_shape() {
+        let _ = m(3, 1, &[1, 2, 3]).dot(&m(2, 1, &[1, 2]));
     }
 
     #[test]
