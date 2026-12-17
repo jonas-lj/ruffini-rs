@@ -62,7 +62,7 @@ fn errors(field: &Field, rows: usize, rng: &mut impl RngExt) -> Vector {
 /// A column of zeros and ones, which is the subset of the equations to add up.
 fn subset(field: &Field, rows: usize, rng: &mut impl RngExt) -> Vector {
     Matrix::from_fn(field.clone(), rows, 1, |_, _| {
-        field.element(rng.random_range(0..2))
+        field.element(rng.random_range(0..=1))
     })
 }
 
