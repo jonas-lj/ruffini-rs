@@ -556,7 +556,28 @@ impl<P: Prime> FiniteField for Fp<P> {
     }
 }
 
+/// The characteristic of secp256k1's base field, `2^256 - 2^32 - 977`, which is where
+/// its coordinates live.
+///
+/// Not [`Secp256k1Order`], which is where its scalars live. The two are of a size and
+/// easily swapped, and nothing but the name says which is which.
+pub struct Secp256k1Characteristic;
+
+impl Prime for Secp256k1Characteristic {
+    const MODULUS: [u64; LIMBS] = [
+        0xFFFF_FFFE_FFFF_FC2F,
+        0xFFFF_FFFF_FFFF_FFFF,
+        0xFFFF_FFFF_FFFF_FFFF,
+        0xFFFF_FFFF_FFFF_FFFF,
+    ];
+}
+
+/// The base field of secp256k1, which its coordinates are in.
+pub type Secp256k1Coordinates = Fp<Secp256k1Characteristic>;
+
 /// The order of the secp256k1 group, which is the modulus of its scalar field.
+///
+/// Not [`Secp256k1Characteristic`], which is where its coordinates live.
 pub struct Secp256k1Order;
 
 impl Prime for Secp256k1Order {
@@ -578,20 +599,6 @@ mod tests {
     use crate::integers::{Integer, Integers};
     use crate::interpolation::interpolate;
     use crate::polynomials::RingExt;
-
-    /// The base field of secp256k1, `2^256 - 2^32 - 977`, as a second modulus. Its
-    /// least limb is `0x...FC2F`, where the scalar field's is `1` modulo 64, so the
-    /// iteration that derives the inverse constant starts a round behind here.
-    struct Secp256k1Base;
-
-    impl Prime for Secp256k1Base {
-        const MODULUS: [u64; LIMBS] = [
-            0xFFFF_FFFE_FFFF_FC2F,
-            0xFFFF_FFFF_FFFF_FFFF,
-            0xFFFF_FFFF_FFFF_FFFF,
-            0xFFFF_FFFF_FFFF_FFFF,
-        ];
-    }
 
     /// `value mod n`, in `0..n`, which `%` does not give for a negative value.
     fn modulo(value: BigInt, n: &BigInt) -> BigInt {
@@ -715,15 +722,18 @@ mod tests {
         check_the_arithmetic::<Secp256k1Order>();
     }
 
+    /// The base field as a second modulus: its least limb is `0x...FC2F`, where the
+    /// scalar field's is `1` modulo 64, so the iteration that derives the inverse
+    /// constant starts a round behind here.
     #[test]
     fn a_second_modulus_of_another_shape() {
         assert_eq!(
-            Fp::<Secp256k1Base>::new().modulus(),
+            Fp::<Secp256k1Characteristic>::new().modulus(),
             (BigInt::from(1u32) << 256) - (BigInt::from(1u32) << 32) - 977u32
         );
-        check_the_constants::<Secp256k1Base>();
-        check_the_round_trip::<Secp256k1Base>();
-        check_the_arithmetic::<Secp256k1Base>();
+        check_the_constants::<Secp256k1Characteristic>();
+        check_the_round_trip::<Secp256k1Characteristic>();
+        check_the_arithmetic::<Secp256k1Characteristic>();
     }
 
     #[test]
